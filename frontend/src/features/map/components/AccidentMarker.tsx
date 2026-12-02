@@ -1,26 +1,25 @@
-import { useMemo } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { Marker, Popup } from 'react-leaflet'
 import L from 'leaflet'
 import { useAuthStore } from '@/stores/authStore'
 import { Clock, AlertTriangle } from 'lucide-react'
+import CommentSection from '@/features/map/components/CommentSection'
+import { formatTime } from '@/features/map/format'
 import type { Accident } from '@/types'
 
 interface AccidentMarkerProps {
   incident: Accident
 }
 
-const formatTime = (dateString: string) => {
-  return new Intl.DateTimeFormat('en-US', {
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  }).format(new Date(dateString))
-}
-
 export default function AccidentMarker({ incident }: AccidentMarkerProps) {
   const user = useAuthStore((state) => state.user)
   const isMine = user?.id === incident.reporter_id
+
+  // react-leaflet renders popup content even while closed, so only mount the
+  // comments (and fetch them) while this popup is actually open.
+  const popupRef = useRef<L.Popup>(null)
+  const [isPopupOpen, setIsPopupOpen] = useState(false)
+  const updatePopupLayout = useCallback(() => popupRef.current?.update(), [])
 
   const customIcon = useMemo(() => {
     const bgColor = isMine ? 'bg-indigo-600' : 'bg-slate-600'
@@ -52,8 +51,16 @@ export default function AccidentMarker({ incident }: AccidentMarkerProps) {
       icon={customIcon}
       zIndexOffset={isMine ? 1000 : 0} 
     >
-      <Popup className="custom-popup">
-        <div className="space-y-3 min-w-50 max-w-70">
+      <Popup
+        ref={popupRef}
+        className="custom-popup"
+        maxWidth={320}
+        eventHandlers={{
+          add: () => setIsPopupOpen(true),
+          remove: () => setIsPopupOpen(false),
+        }}
+      >
+        <div className="space-y-3 w-72">
           <div className="flex items-start justify-between gap-3">
             <h4 className="font-semibold text-sm leading-tight text-slate-900">{incident.title}</h4>
             {isMine && (
@@ -92,6 +99,10 @@ export default function AccidentMarker({ incident }: AccidentMarkerProps) {
               {incident.category.replace('_', ' ')}
             </span>
           </div>
+
+          {isPopupOpen && (
+            <CommentSection incident={incident} onLayoutChange={updatePopupLayout} />
+          )}
         </div>
       </Popup>
     </Marker>
