@@ -18,6 +18,8 @@ logger = logging.getLogger(__name__)
 
 
 async def generate_safety_comment(
+    title: str,
+    description: str,
     category: str,
     severity: str,
 ) -> str:
@@ -47,6 +49,8 @@ async def generate_safety_comment(
     service = AIResponderService(client)
 
     return await service.generate_comment(
+        title=title,
+        description=description,
         category=category,
         severity=severity,
     )
@@ -55,12 +59,16 @@ async def generate_safety_comment(
 async def add_automatic_comment(
     db: AsyncSession,
     incident_id: UUID,
+    title: str,
+    description: str,
     category: str,
     severity: str,
 ) -> bool:
 
     try:
         content = await generate_safety_comment(
+            title=title,
+            description=description,
             category=category,
             severity=severity,
         )

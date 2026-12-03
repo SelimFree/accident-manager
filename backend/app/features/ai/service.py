@@ -66,11 +66,13 @@ class AIResponderService:
 
     async def generate_comment(
         self,
+        title: str,
+        description: str,
         category: str,
         severity: str,
     ) -> str:
 
-        prompt = build_incident_prompt( category=category, severity=severity)
+        prompt = build_incident_prompt(title=title, description=description, category=category, severity=severity)
 
         try:
             response = await self.client.generate(prompt)
