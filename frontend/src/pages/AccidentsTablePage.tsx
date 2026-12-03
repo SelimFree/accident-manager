@@ -11,9 +11,9 @@ import {
 } from '@/components/ui/select'
 import { useFilteredAccidents } from '@/hooks/useFilteredAccidents'
 import { useMapStore } from '@/stores/mapStore'
-import { useAuthStore } from '@/stores/authStore'
 import { useUpdateAccidentStatus } from '@/queries/accidents/useUpdateAccidentStatus'
 import type { Accident, AccidentStatus, IncidentSeverity } from '@/types'
+import { useHasRole } from '@/hooks/useHasRole'
 
 const SEVERITY_STYLES: Record<IncidentSeverity, string> = {
     high: 'bg-red-50 text-red-700 border-red-200',
@@ -48,7 +48,7 @@ function getCoords(acc: Accident): [number, number] | null {
 export default function AccidentsTablePage() {
     const { accidents, isInitialLoad } = useFilteredAccidents()
     const focusCoordinates = useMapStore((state) => state.focusCoordinates)
-    const isAdmin = useAuthStore((state) => state.user?.role === 'admin')
+    const isAdmin = useHasRole('admin')
 
     const { mutate: updateStatus } = useUpdateAccidentStatus()
     const [updatingId, setUpdatingId] = useState<string | null>(null)

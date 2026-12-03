@@ -5,10 +5,11 @@ import { useAdminAccidents } from '@/queries/accidents/useAdminAccidents'
 import { useAuthStore } from '@/stores/authStore'
 import { useMapStore } from '@/stores/mapStore'
 import type { Accident } from '@/types'
+import { useHasRole } from '@/hooks/useHasRole'
 
 export function useFilteredAccidents() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
-  const isAdmin = useAuthStore((state) => state.user?.role === 'admin')
+  const isAdmin = useHasRole("admin")
   const filters = useMapStore((state) => state.filters)
   const activeCategories = useMapStore((state) => state.categories)
   const activeSeverities = useMapStore((state) => state.severities)
