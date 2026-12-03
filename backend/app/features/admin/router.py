@@ -23,13 +23,16 @@ ALLOWED_TRANSITIONS = {
 
 @router.get("/", response_model=list[AccidentResponse])
 async def queue(
-    db: AsyncSession = Depends(get_db), 
+    db: AsyncSession = Depends(get_db),
     admin: User = Depends(require_admin),
-    status: AccidentStatus = Query(AccidentStatus.pending),
-    limit: int = Query(100, ge=1, le=200)
+    status: AccidentStatus | None = Query(None),
+    limit: int = Query(100, ge=1, le=200),
 ):
-    return await service.execute_list(db, Accident.is_deleted.is_(False),
-                                      Accident.status == status, limit=limit)
+    filters = [Accident.is_deleted.is_(False)]
+    if status is not None:
+        filters.append(Accident.status == status)
+
+    return await service.execute_list(db, *filters, limit=limit)
 
 
 @router.patch("/{incident_id}/status", response_model=AccidentResponse)

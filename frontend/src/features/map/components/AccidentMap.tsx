@@ -2,18 +2,16 @@ import '@/features/map/leaflet-config'
 import { MapContainer, TileLayer } from 'react-leaflet'
 import { AlertCircle, Plus, X } from 'lucide-react'
 import PageFullScreenLoader from '@/components/layout/PageFullScreenLoader'
-import { usePublicAccidents } from '@/queries/accidents/usePublicAccidents'
 import MapFilters from '@/features/map/components//MapFilter'
 import MapBoundsUpdater from '@/features/map/components/MapBoundsUpdater'
-import { useMapStore } from '@/stores/mapStore'
-import { useMyAccidents } from '@/queries/accidents/useMyAccidents'
 import { useAuthStore } from '@/stores/authStore'
-import { useMemo, useState } from 'react'
-import type { Accident } from '@/types'
+import { useState } from 'react'
 import AccidentMarker from '@/features/map/components/AccidentMarker'
 import LocationPicker from '@/features/map/components/LocationPicker'
 import ReportIncidentModal from '@/features/map/components/ReportIncidentModal'
-import {Button} from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
+import { useFilteredAccidents } from '@/hooks/useFilteredAccidents'
+import MapFlyToController from '@/features/map/components/MapFlyToController'
 
 const INITIAL_CENTER: [number, number] = [47.4979, 19.0402]
 const INITIAL_ZOOM = 13
@@ -21,9 +19,6 @@ const INITIAL_ZOOM = 13
 export default function AccidentMap() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
 
-  const filters = useMapStore((state) => state.filters)
-  const activeCategories = useMapStore((state) => state.categories)
-  const activeSeverities = useMapStore((state) => state.severities)
 
   const [isPickingLocation, setIsPickingLocation] = useState(false)
   const [reportCoordinates, setReportCoordinates] = useState<[number, number] | null>(null)
@@ -33,30 +28,7 @@ export default function AccidentMap() {
     setReportCoordinates(coordinates)
   }
 
-  const {
-    data: publicAccidents = [],
-    isPending: isPublicPending,
-    isError: isPublicError
-  } = usePublicAccidents(filters)
-
-  const {
-    data: myAccidents = []
-  } = useMyAccidents(isAuthenticated)
-
-  const allAccidents = useMemo(() => {
-    const uniqueAccidents = new Map<string, Accident>()
-    publicAccidents.forEach(acc => uniqueAccidents.set(acc.id, acc))
-    myAccidents.forEach(acc => uniqueAccidents.set(acc.id, acc))
-
-    return Array.from(uniqueAccidents.values())
-  }, [publicAccidents, myAccidents])
-
-  const filteredAccidents = allAccidents.filter((incident) => {
-    return (
-      activeCategories.includes(incident.category) &&
-      activeSeverities.includes(incident.severity)
-    )
-  })
+  const { accidents: filteredAccidents, isInitialLoad, isError: isPublicError } = useFilteredAccidents()
 
   if (isPublicError) {
     return (
@@ -66,8 +38,6 @@ export default function AccidentMap() {
       </div>
     )
   }
-
-  const isInitialLoad = isPublicPending && publicAccidents.length === 0
 
   return (
     <div className="h-full w-full relative">
@@ -110,6 +80,7 @@ export default function AccidentMap() {
         />
 
         <MapBoundsUpdater />
+        <MapFlyToController />
         <LocationPicker enabled={isAuthenticated && isPickingLocation} onPick={handleLocationPick} />
 
         {filteredAccidents.map((incident) => (
