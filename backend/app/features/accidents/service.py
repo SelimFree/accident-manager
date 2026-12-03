@@ -85,7 +85,7 @@ async def create(db: AsyncSession, payload: AccidentCreate, user: User):
     if settings.ai_enabled and (
         payload.ends_at is None or payload.ends_at >= datetime.now(timezone.utc)
     ):
-        await add_automatic_comment(db=db, incident_id=incident_id, 
+        await add_automatic_comment(db=db, incident_id=incident_id, description=payload.description, title=payload.title,
                                     category=payload.category.value, severity=payload.severity.value)
 
     await db.commit()
