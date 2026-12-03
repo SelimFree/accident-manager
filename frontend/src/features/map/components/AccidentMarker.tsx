@@ -1,7 +1,8 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Marker, Popup } from 'react-leaflet'
 import L from 'leaflet'
 import { useAuthStore } from '@/stores/authStore'
+import { useMapStore } from '@/stores/mapStore'
 import { Clock, AlertTriangle } from 'lucide-react'
 import CommentSection from '@/features/map/components/CommentSection'
 import { formatTime } from '@/features/map/format'
@@ -15,11 +16,22 @@ export default function AccidentMarker({ incident }: AccidentMarkerProps) {
   const user = useAuthStore((state) => state.user)
   const isMine = user?.id === incident.reporter_id
 
+  const markerRef = useRef<L.Marker>(null)
+  const shouldOpenPopup = useMapStore((state) => state.openPopupId === incident.id)
+  const setOpenPopupId = useMapStore((state) => state.setOpenPopupId)
+
   // react-leaflet renders popup content even while closed, so only mount the
   // comments (and fetch them) while this popup is actually open.
   const popupRef = useRef<L.Popup>(null)
   const [isPopupOpen, setIsPopupOpen] = useState(false)
   const updatePopupLayout = useCallback(() => popupRef.current?.update(), [])
+
+  useEffect(() => {
+    if (shouldOpenPopup && markerRef.current) {
+      markerRef.current.openPopup()
+      setOpenPopupId(null)
+    }
+  }, [shouldOpenPopup, setOpenPopupId])
 
   const customIcon = useMemo(() => {
     const bgColor = isMine ? 'bg-indigo-600' : 'bg-slate-600'
@@ -46,10 +58,11 @@ export default function AccidentMarker({ incident }: AccidentMarkerProps) {
   }
 
   return (
-    <Marker 
-      position={[incident.coordinates[0], incident.coordinates[1]]} 
+    <Marker
+      ref={markerRef}
+      position={[incident.coordinates[0], incident.coordinates[1]]}
       icon={customIcon}
-      zIndexOffset={isMine ? 1000 : 0} 
+      zIndexOffset={isMine ? 1000 : 0}
     >
       <Popup
         ref={popupRef}
