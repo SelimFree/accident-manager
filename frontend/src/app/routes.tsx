@@ -11,6 +11,7 @@ const ServerErrorPage = lazy(() => import('@/pages/ServerErrorPage'))
 const LoginPage = lazy(() => import('@/pages/LoginPage'))
 const RegisterPage = lazy(() => import('@/pages/RegisterPage'))
 const AccidentsTablePage = lazy(() => import('@/pages/AccidentsTablePage'))
+const AnalyticsPage = lazy(() => import('@/pages/AnalyticsPage'))
 
 const router = createBrowserRouter([
   {
@@ -40,7 +41,7 @@ const router = createBrowserRouter([
                 path: 'analytics',
                 element: (
                   <Suspense fallback={<PageLoader />}>
-                    <div>Admin Analytics Placeholder</div>
+                    <AnalyticsPage />
                   </Suspense>
                 ),
               },
