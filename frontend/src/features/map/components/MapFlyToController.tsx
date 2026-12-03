@@ -36,6 +36,7 @@ export default function MapFlyToController() {
             clearFocusedAccident()
         }
 
+        map.stop()
         map.once('moveend', handleMoveEnd)
         map.flyTo([lat, lng], targetZoom, { duration: 0.8 })
 
