@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { UserRole } from '@/types'
-import { useHasRole } from '@/hooks/usesHasRole'
+import { useHasRole } from '@/hooks/useHasRole'
 
 interface RoleGuardProps {
   allowedRoles: UserRole | UserRole[]

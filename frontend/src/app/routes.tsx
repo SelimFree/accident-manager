@@ -2,15 +2,15 @@ import { lazy, Suspense } from 'react'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import ProtectedRoute from '@/components/auth/ProtectedRoute'
 import RootLayout from '@/components/layout/RootLayout'
+import MapLayout from '@/components/layout/MapLayout'
 import PageLoader from '@/components/layout/PageLoader'
 import GlobalCrashPage from '@/components/layout/GlobalCrashPage'
 
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'))
 const ServerErrorPage = lazy(() => import('@/pages/ServerErrorPage'))
-const MapPage = lazy(() => import('@/pages/MapPage'))
 const LoginPage = lazy(() => import('@/pages/LoginPage'))
 const RegisterPage = lazy(() => import('@/pages/RegisterPage'))
-
+const AccidentsTablePage = lazy(() => import('@/pages/AccidentsTablePage'))
 
 const router = createBrowserRouter([
   {
@@ -19,11 +19,34 @@ const router = createBrowserRouter([
     children: [
       {
         path: '/',
-        element: (
-          <Suspense fallback={<PageLoader />}>
-            <MapPage />
-          </Suspense>
-        ),
+        element: <MapLayout />,
+        children: [
+          {
+            index: true,
+            element: null,
+          },
+          {
+            path: 'accidents',
+            element: (
+              <Suspense fallback={<PageLoader />}>
+                <AccidentsTablePage />
+              </Suspense>
+            ),
+          },
+          {
+            element: <ProtectedRoute requireAdmin={true} />,
+            children: [
+              {
+                path: 'analytics',
+                element: (
+                  <Suspense fallback={<PageLoader />}>
+                    <div>Admin Analytics Placeholder</div>
+                  </Suspense>
+                ),
+              },
+            ],
+          },
+        ],
       },
       {
         path: '/login',
@@ -50,34 +73,6 @@ const router = createBrowserRouter([
         ),
       },
       {
-        element: <ProtectedRoute />,
-        children: [
-          {
-            path: '/report',
-            element: <div>Report Incident Form Placeholder</div>,
-          },
-        ]
-      },
-      {
-        element: <ProtectedRoute requireAdmin={true} />,
-        children: [
-          {
-            path: '/admin',
-            element: (
-              <Suspense fallback={<PageLoader />}>
-                <div>Admin Layout Placeholder</div>
-              </Suspense>
-            ),
-            children: [
-              {
-                index: true,
-                element: <div>Admin Dashboard</div>,
-              },
-            ],
-          },
-        ]
-      },
-      {
         path: '*',
         element: (
           <Suspense fallback={<PageLoader />}>
@@ -86,7 +81,7 @@ const router = createBrowserRouter([
         ),
       },
     ],
-  }
+  },
 ])
 
 export default function AppRouter() {
