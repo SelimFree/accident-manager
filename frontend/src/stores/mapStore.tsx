@@ -6,14 +6,17 @@ interface MapState {
     filters: PublicMapFilters
     categories: IncidentCategory[]
     severities: IncidentSeverity[]
-    focusedCoordinates: [number, number] | null
+    focusedAccident: { id: string; coordinates: [number, number] } | null
+    openPopupId: string | null
 
     setBoundingBox: (bounds: { west: number; south: number; east: number; north: number }) => void
     setLimit: (limit: number) => void
     toggleCategory: (category: IncidentCategory) => void
     toggleSeverity: (severity: IncidentSeverity) => void
     resetFilters: () => void
-    focusCoordinates: (coords: [number, number] | null) => void
+    focusAccident: (id: string, coordinates: [number, number]) => void
+    clearFocusedAccident: () => void
+    setOpenPopupId: (id: string | null) => void
 }
 
 const ALL_CATEGORIES: IncidentCategory[] = ['accident', 'road_work', 'road_closure', 'pothole', 'traffic_light', 'other']
@@ -29,7 +32,8 @@ export const useMapStore = create<MapState>((set) => ({
     },
     categories: ALL_CATEGORIES,
     severities: ALL_SEVERITIES,
-    focusedCoordinates: null,
+    focusedAccident: null,
+    openPopupId: null,
 
     setBoundingBox: (bounds) => set((state) => ({
         filters: { ...state.filters, ...bounds }
@@ -56,5 +60,8 @@ export const useMapStore = create<MapState>((set) => ({
         severities: ALL_SEVERITIES,
     }),
 
-    focusCoordinates: (coords) => set({ focusedCoordinates: coords }),
+    focusAccident: (id, coordinates) =>
+        set({ focusedAccident: { id, coordinates }, openPopupId: null }),
+    clearFocusedAccident: () => set({ focusedAccident: null }),
+    setOpenPopupId: (id) => set({ openPopupId: id }),
 }))
