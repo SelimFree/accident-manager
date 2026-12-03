@@ -12,13 +12,20 @@ import ReportIncidentModal from '@/features/map/components/ReportIncidentModal'
 import { Button } from "@/components/ui/button"
 import { useFilteredAccidents } from '@/hooks/useFilteredAccidents'
 import MapFlyToController from '@/features/map/components/MapFlyToController'
+import { useMapStore } from '@/stores/mapStore'
+import HeatmapLayer from '@/features/map/components/HeatmapLayer'
+import MapViewToggle from '@/features/map/components/MapViewToggle'
+import { useHasRole } from '@/hooks/useHasRole'
 
 const INITIAL_CENTER: [number, number] = [47.4979, 19.0402]
 const INITIAL_ZOOM = 13
 
 export default function AccidentMap() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
-
+  const isAdmin = useHasRole('admin')
+  const viewMode = useMapStore((state) => state.viewMode)
+  const showMarkers = viewMode === 'markers' || viewMode === 'both'
+  const showHeatmap = (viewMode === 'heatmap' || viewMode === 'both') && isAdmin
 
   const [isPickingLocation, setIsPickingLocation] = useState(false)
   const [reportCoordinates, setReportCoordinates] = useState<[number, number] | null>(null)
@@ -44,6 +51,7 @@ export default function AccidentMap() {
       {isInitialLoad && <PageFullScreenLoader />}
 
       <MapFilters />
+      {isAdmin && <MapViewToggle />}
 
       {isAuthenticated && (
         <Button
@@ -82,10 +90,12 @@ export default function AccidentMap() {
         <MapBoundsUpdater />
         <MapFlyToController />
         <LocationPicker enabled={isAuthenticated && isPickingLocation} onPick={handleLocationPick} />
+        {showHeatmap && <HeatmapLayer accidents={filteredAccidents} />}
 
-        {filteredAccidents.map((incident) => (
-          <AccidentMarker key={incident.id} incident={incident} />
-        ))}
+        {showMarkers &&
+          filteredAccidents.map((incident) => (
+            <AccidentMarker key={incident.id} incident={incident} />
+          ))}
       </MapContainer>
     </div>
   )

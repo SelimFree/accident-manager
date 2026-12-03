@@ -20,12 +20,8 @@ export default function LoginPage() {
     loginMutation.mutate(
       { email, password },
       {
-        onSuccess: (data) => {
-          if (data.user.role === 'admin') {
-            navigate('/admin')
-          } else {
-            navigate('/')
-          }
+        onSuccess: () => {
+          navigate('/')
         }
       }
     )

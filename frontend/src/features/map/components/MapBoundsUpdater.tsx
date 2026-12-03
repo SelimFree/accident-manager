@@ -6,10 +6,11 @@ export default function MapBoundsUpdater() {
   const map = useMap()
   const setBoundingBox = useMapStore((state) => state.setBoundingBox)
   const lastBoundsRef = useRef<string | null>(null)
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const updateBounds = useCallback(() => {
+  const commitBounds = useCallback(() => {
     const bounds = map.getBounds()
-    
+
     const newBounds = {
       south: bounds.getSouth(),
       west: bounds.getWest(),
@@ -17,7 +18,12 @@ export default function MapBoundsUpdater() {
       east: bounds.getEast(),
     }
 
-    const boundsKey = `${newBounds.south},${newBounds.west},${newBounds.north},${newBounds.east}`
+    const boundsKey = [
+      newBounds.south.toFixed(4),
+      newBounds.west.toFixed(4),
+      newBounds.north.toFixed(4),
+      newBounds.east.toFixed(4),
+    ].join(',')
 
     if (lastBoundsRef.current !== boundsKey) {
       lastBoundsRef.current = boundsKey
@@ -25,12 +31,20 @@ export default function MapBoundsUpdater() {
     }
   }, [map, setBoundingBox])
 
-  const handlers = useMemo(() => ({ moveend: updateBounds }), [updateBounds])
+  const scheduleUpdate = useCallback(() => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current)
+    timeoutRef.current = setTimeout(commitBounds, 250)
+  }, [commitBounds])
+
+  const handlers = useMemo(() => ({ moveend: scheduleUpdate }), [scheduleUpdate])
   useMapEvents(handlers)
 
   useEffect(() => {
-    updateBounds()
-  }, [updateBounds])
+    commitBounds()
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current)
+    }
+  }, [commitBounds])
 
   return null
 }

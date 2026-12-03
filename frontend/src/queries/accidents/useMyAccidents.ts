@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query"
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { accidentKeys } from "@/queries/accidents/accidentKeys"
 import { privateApi } from "@/api/axios"
 import type { Accident } from "@/types"
@@ -12,6 +12,7 @@ export function useMyAccidents(enabled: boolean, limit = 100, offset = 0) {
       })
       return data
     },
+    placeholderData: keepPreviousData,
     enabled,
   })
 }

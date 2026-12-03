@@ -2,13 +2,17 @@ import type { PublicMapFilters } from '@/features/map/map-filters'
 import type { IncidentCategory, IncidentSeverity } from '@/types'
 import { create } from 'zustand'
 
+export type MapViewMode = 'markers' | 'heatmap' | 'both'
+
 interface MapState {
+    viewMode: MapViewMode
     filters: PublicMapFilters
     categories: IncidentCategory[]
     severities: IncidentSeverity[]
     focusedAccident: { id: string; coordinates: [number, number] } | null
     openPopupId: string | null
 
+    setViewMode: (mode: MapViewMode) => void
     setBoundingBox: (bounds: { west: number; south: number; east: number; north: number }) => void
     setLimit: (limit: number) => void
     toggleCategory: (category: IncidentCategory) => void
@@ -23,6 +27,7 @@ const ALL_CATEGORIES: IncidentCategory[] = ['accident', 'road_work', 'road_closu
 const ALL_SEVERITIES: IncidentSeverity[] = ['low', 'medium', 'high']
 
 export const useMapStore = create<MapState>((set) => ({
+    viewMode: 'markers',
     filters: {
         limit: 100,
         west: null,
@@ -35,6 +40,7 @@ export const useMapStore = create<MapState>((set) => ({
     focusedAccident: null,
     openPopupId: null,
 
+    setViewMode: (viewMode) => set({ viewMode }),
     setBoundingBox: (bounds) => set((state) => ({
         filters: { ...state.filters, ...bounds }
     })),
