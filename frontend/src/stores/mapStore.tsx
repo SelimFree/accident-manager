@@ -6,12 +6,14 @@ interface MapState {
     filters: PublicMapFilters
     categories: IncidentCategory[]
     severities: IncidentSeverity[]
+    focusedCoordinates: [number, number] | null
 
     setBoundingBox: (bounds: { west: number; south: number; east: number; north: number }) => void
     setLimit: (limit: number) => void
     toggleCategory: (category: IncidentCategory) => void
     toggleSeverity: (severity: IncidentSeverity) => void
     resetFilters: () => void
+    focusCoordinates: (coords: [number, number] | null) => void
 }
 
 const ALL_CATEGORIES: IncidentCategory[] = ['accident', 'road_work', 'road_closure', 'pothole', 'traffic_light', 'other']
@@ -27,13 +29,14 @@ export const useMapStore = create<MapState>((set) => ({
     },
     categories: ALL_CATEGORIES,
     severities: ALL_SEVERITIES,
+    focusedCoordinates: null,
 
-    setBoundingBox: (bounds) => set((state) => ({ 
-        filters: { ...state.filters, ...bounds } 
+    setBoundingBox: (bounds) => set((state) => ({
+        filters: { ...state.filters, ...bounds }
     })),
 
-    setLimit: (limit) => set((state) => ({ 
-        filters: { ...state.filters, limit } 
+    setLimit: (limit) => set((state) => ({
+        filters: { ...state.filters, limit }
     })),
 
     toggleCategory: (category) => set((state) => ({
@@ -51,5 +54,7 @@ export const useMapStore = create<MapState>((set) => ({
     resetFilters: () => set({
         categories: ALL_CATEGORIES,
         severities: ALL_SEVERITIES,
-    })
+    }),
+
+    focusCoordinates: (coords) => set({ focusedCoordinates: coords }),
 }))
